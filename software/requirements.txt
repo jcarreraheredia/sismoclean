@@ -1,0 +1,16 @@
+# Pinned dependencies for Python 3.11 / Linux x86_64.
+# Note: the torch==2.2.2+cpu wheel requires the official PyTorch index:
+#   pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
+# This repository does not include vendor/wheels; installation is done from the Internet.
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.3
+obspy==1.4.1
+PyYAML==6.0.2
+h5py==3.11.0
+tqdm==4.66.5
+bottleneck==1.3.8
+nest-asyncio==1.6.0
+typing_extensions==4.12.2
+seisbench==0.12.6
+torch==2.2.2+cpu

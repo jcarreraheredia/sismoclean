@@ -1,0 +1,1 @@
+Log folder generated at run time; ignored by git.

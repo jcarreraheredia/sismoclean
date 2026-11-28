@@ -1,0 +1,12 @@
+This folder is written by vivo-v5. Do not delete `eventos.csv`, `canales.csv` or `trazas/`
+while the service is running.
+
+Generated files:
+  eventos.csv
+  eventos_historial.csv
+  canales.csv
+  bloques.csv
+  health.csv
+  live.csv
+  trazas/       (processed CSV traces)
+  trazas_raw/   (optional raw .gz CSV traces)
