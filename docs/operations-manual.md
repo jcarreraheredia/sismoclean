@@ -45,7 +45,7 @@ pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 ```
 
-> **Note on `install.sh`:** the `install.sh` script is designed for self-contained offline packages that expect local folders (`vendor/wheels/` and `.python/`). When this repository is cloned from Git, those heavy binaries are not included. If `install.sh` is run, it detects that the wheelhouse is missing and tries to install dependencies from the Internet, where the direct download of `torch==2.2.2+cpu` fails on PyPI without the `--index-url` flag shown above. In addition, the final offline replay check requires `tests/fixtures/hour1_*.mseed`, which are not included in this repository; in that case `install.sh` prints a warning (`AVISO`) and continues without aborting, and the step can be skipped with `./install.sh --no-preflight`. Manual installation with `venv` and `pip` is therefore recommended.
+> **Note on `install.sh`:** the `install.sh` script is designed for self-contained offline packages that expect local folders (`vendor/wheels/` and `.python/`). When this repository is cloned from Git, those heavy binaries are not included. If `install.sh` is run, it detects that the wheelhouse is missing and tries to install dependencies from the Internet, where the direct download of `torch==2.2.2+cpu` fails on PyPI without the `--index-url` flag shown above. Manual installation with `venv` and `pip` is therefore recommended. The offline replay check at the end of `install.sh` uses the fixtures included in `software/tests/fixtures/` (and can be skipped with `./install.sh --no-preflight`).
 
 ## 3. Network and station configuration
 
@@ -122,9 +122,9 @@ Checks that the libraries, configuration and paths are ready:
 Additional options:
 
 - `./run.sh preflight --online`: also checks live connectivity to SeedLink and FDSN.
-- `./run.sh preflight --phase`: tests loading the PhaseNet model with the M4.5 test fixture (requires fixtures in `tests/fixtures/`).
-- `./run.sh preflight --replay`: runs the offline `hour1` detection/veto benchmark (requires `tests/fixtures/hour1_*.mseed`, not included in this repository).
-- `./run.sh preflight --full`: runs `--replay`, `--phase`, and `--online` together (requires the offline fixtures in `tests/fixtures/`).
+- `./run.sh preflight --phase`: tests loading the PhaseNet model with the M4.5 test fixture included in `software/tests/fixtures/`.
+- `./run.sh preflight --replay`: runs the offline `hour1` detection/veto benchmark using `software/tests/fixtures/hour1_*.mseed` (expected: `60` triggers, `25` KEPT, `35` VETO).
+- `./run.sh preflight --full`: runs `--replay`, `--phase`, and `--online` together.
 
 ### Local SeedLink link diagnostics
 
@@ -171,7 +171,14 @@ Shows the event count (confirmed, vetoed, pending), health metrics and the lates
 ./run.sh status --last 15
 ```
 
-> **Note on the `replay` subcommand (offline test):** `./run.sh replay` is programmed to replay the offline `hour1` benchmark (60 triggers / 25 confirmed without network). However, it requires the historical traces `tests/fixtures/hour1_*.mseed`, which are not included in this repository. To validate the installation in this environment, use `./run.sh preflight`.
+### Offline replay and PhaseNet validation
+
+Using the MiniSEED fixtures included in `software/tests/fixtures/` (no network or Raspberry Shake required):
+
+```bash
+./run.sh --data-dir tests/p1 replay --no-phasenet --fresh   # benchmark: 60 triggers, 25 KEPT, 35 VETO
+./run.sh phase-test                                         # M4.5 benchmark: 3C vs triplicated EHZ
+```
 
 ## 5. Local web viewer
 

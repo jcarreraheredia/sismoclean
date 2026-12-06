@@ -23,4 +23,4 @@ Versions as pinned in [`../software/requirements.txt`](../software/requirements.
 
 - [Pipeline architecture](pipeline-architecture.md)
 - [Operations manual](operations-manual.md)
-- Scientific poster (Spanish, A0): [`original-es/poster_cientifico_sismografo.pdf`](original-es/poster_cientifico_sismografo.pdf), image version [`original-es/poster_v7_1.png`](original-es/poster_v7_1.png)
+- Scientific poster (English, A0): [`scientific-poster.pdf`](scientific-poster.pdf), image version [`scientific-poster.png`](scientific-poster.png)

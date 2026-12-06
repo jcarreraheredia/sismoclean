@@ -32,10 +32,10 @@ Key comparison of the multi-station veto mechanism:
 
 ### fig_kept_waveform.png
 
-Waveform of a confirmed regional earthquake (event classified as KEPT).
+Waveform of a confirmed event (`RE626_20261020T212551_748Z`, 2026-10-20 21:25:51.748 UTC, classified as KEPT).
 
-- The P wave arrival and the later phases are clearly identified both at station RE626 and at the reference stations R2A1F (1.0 km) and R53D1 (6.3 km).
-- The time correlation between the three stations confirms the tectonic origin of the event.
+- Top three panels: filtered vertical velocity (`EHZ`, µm/s) at `RE626` (`trigger=1`), `R2A1F` (`trigger=0`), and `R53D1` (`trigger=1`), showing multi-station confirmation by `R53D1` (6.3 km away).
+- Bottom panel: 3-component accelerometer channels (`ENZ`, `ENN`, `ENE`, filtered 1–45 Hz) at `RE626` used as the 3C input for PhaseNet phase picking.
 
 ### fig_veto_waveforms.png
 
@@ -62,10 +62,10 @@ Distribution of states in the set of audited alerts:
 
 ## 3. Key performance metrics
 
-During the audit sessions and continuous testing of the pipeline:
+Audited from the production window on **2026-10-20, 19:18:58 to 22:38:24 UTC** (3 h 19 min 26 s; reproducible from [`../data/processed/eventos_auditoria.csv`](../data/processed/eventos_auditoria.csv), [`../data/processed/canales.csv`](../data/processed/canales.csv), and [`../data/processed/bloques.csv`](../data/processed/bloques.csv)):
 
-- Local noise rejection rate (veto rate): 80.2 % of the provisional triggers were correctly discarded because they had no correlation at the neighbouring stations.
-- Acquisition coverage: 88.0 % to 99.5 % data packet availability in stable periods.
-- Confirmed false alarms: zero multi-station false positives recorded during night-time control windows.
+- **Algorithmic veto rate:** **80.2 %** (89 VETO out of 111 resolved events; 95 % Wilson confidence interval: 71.8 % to 86.5 %). Breakdown across the 184 triggers in the window: 89 VETO (48.4 %), 22 KEPT (12.0 %: 15 confirmed by `R53D1` only, 7 by `R2A1F` only, 0 by both), and 73 PENDING (39.7 %: 69 after the 70-minute FDSN cutoff at 21:28:25 UTC plus 4 with incomplete traces). This reflects algorithmic decisions and has not yet been benchmarked against an external catalog (IG-EPN/USGS).
+- **Acquisition coverage:** **88.0 %** (352 of 400 expected 30 s blocks processed; 48 missing blocks; maximum gap 927.7 s / 15.5 min).
+- **Pick repeatability and timing:** PhaseNet picks on `RE626_20261020T212551_748Z` and a duplicate trigger 6.3 s earlier agreed within `Δpick ≈ 0.13 s` (nominal NTP synchronization error `< 0.2 s`).
 
-The poster ([`../docs/original-es/poster_cientifico_sismografo.pdf`](../docs/original-es/poster_cientifico_sismografo.pdf)) gives the breakdown: 184 events analysed in production; 89 VETO (48.4 %), 22 KEPT (12.0 %), 73 PENDING (39.7 %); veto rate 80.2 % (89 of 111 evaluated events), 95 % Wilson confidence interval 71.8 % to 86.5 %.
+The English scientific poster ([`../docs/scientific-poster.pdf`](../docs/scientific-poster.pdf) / [`../docs/scientific-poster.png`](../docs/scientific-poster.png)) reports the same breakdown.

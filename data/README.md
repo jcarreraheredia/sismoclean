@@ -42,6 +42,16 @@ Summary per 30-second acquisition block (352 blocks in the sample, from `2026-10
 
 The 184 triggers in `bloques.csv` match the total number of events in the audit reported on the poster ([`../README.md`](../README.md#reported-results)).
 
+### `eventos_auditoria.csv`
+
+Event-level audit table (184 rows covering `2026-10-20T19:18:58.973Z` to `2026-10-20T22:38:24.970Z`) reconstructed from `canales.csv` and `bloques.csv` using the 70-minute FDSN confirmation cutoff at `2026-10-20T21:28:24.970Z` (plus 4 triggers at `20:53–20:54 UTC` with incomplete traces). It reproduces the audited breakdown directly: **89 VETO**, **22 KEPT** (15 `R53D1` only, 7 `R2A1F` only, 0 both), and **73 PENDING** (`89 / 111 = 80.2 %` algorithmic veto rate):
+
+- `event_id`, `utc_onset`: unique event identifier and trigger onset timestamp (ISO 8601 UTC).
+- `status`: audited classification (`VETO`, `KEPT`, or `PENDING`).
+- `re626_trigger`, `r2a1f_trigger`, `r53d1_trigger`: binary trigger flags (`1` = triggered, `0` = no trigger) per station.
+- `confirmed_by`: reference station(s) that confirmed the trigger (`R53D1` or `R2A1F`, empty if not confirmed).
+- `phasenet_station`, `p_prob`, `s_prob`, `p_pick_utc`, `s_pick_utc`: PhaseNet picking outputs when evaluated.
+
 ### `canales.csv`
 
 Per-event, per-station, and per-channel metadata, quality indicators, and PhaseNet picking metrics:
@@ -72,6 +82,7 @@ Files with the pattern `<EVENT_ID>_<STATION>.csv` contain a **30-second filtered
 | --- | --- | --- |
 | `live.csv` | `utc, EHZ, ENE, ENN, ENZ` | 15,000 rows (5 min at 50 Hz) from 2026-10-20 22:33:45 to 22:38:45 UTC |
 | `bloques.csv` | `utc_start, utc_end, station, triggers, kept, veto, errors, lan_ok, fdsn_ok` | 352 blocks of 30 s from 2026-10-20 19:18:59 to 22:38:25 UTC, 184 triggers in total |
+| `eventos_auditoria.csv` | `event_id, utc_onset, status, re626_trigger, r2a1f_trigger, r53d1_trigger, confirmed_by, phasenet_station, p_prob, s_prob, p_pick_utc, s_pick_utc` | 184 audited events reconstructed from `canales.csv` (`89 VETO`, `22 KEPT`, `73 PENDING`; `80.2 %` veto rate) |
 | `canales.csv` | `event_id, station, channel, instrument, units, sensitivity, sampling_rate, n_samples, gap_pct, peak, rms, snr, trigger, p_prob, s_prob, p_pick_utc, s_pick_utc` | One row per event, station and channel |
 | `RE626_20261020T212551_748Z_RE626.csv` | `utc, EHZ_m_s, ENE_m_s2, ENN_m_s2, ENZ_m_s2` | 30 s window (10 s pre, 20 s post) around trigger at 21:25:51.748 UTC |
 | `RE626_20261020T212551_748Z_R2A1F.csv`, `..._R53D1.csv` | `utc, EHZ_m_s` | Same 30 s window for the reference stations |
