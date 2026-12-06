@@ -1,14 +1,14 @@
-"""vivo_v3/medir_retardo.py — mide el retardo real de archivo FDSN (puerto 443).
+"""scripts/medir_retardo.py — mide el retardo real de archivo FDSN (puerto 443).
 
 Sondea ventanas [ahora-atraso, ahora-atraso+bloque] para RE626/R2A1F/R53D1
 y dice si el veto diferido 5-10 min es viable o si hay que usar 2 niveles (~1h).
 
-Uso Linux:
-  python3 vivo_v3/medir_retardo.py
-  python3 vivo_v3/medir_retardo.py --rapido
-  python3 vivo_v3/medir_retardo.py --atrasos 10,20,40,70 --bloque 60
+Uso Linux (desde software/):
+  python3 scripts/medir_retardo.py
+  python3 scripts/medir_retardo.py --rapido
+  python3 scripts/medir_retardo.py --atrasos 10,20,40,70 --bloque 60
 
-Sale: vivo_v3/logs/medicion_retardo.json + recomendacion en pantalla.
+Sale: logs/medicion_retardo.json + recomendacion en pantalla.
 No toca el puerto 18000. Solo HTTPS 443 (igual que scripts/rs_fdsn.py).
 """
 import argparse
@@ -38,10 +38,16 @@ def medir(estaciones, atrasos_min, bloque_s):
             t0 = t1 - timedelta(seconds=bloque_s)
             s0, s1 = fmt_utc(t0), fmt_utc(t1)
             try:
-                data, url = dataselect("AM", sta, "00", "EHZ", s0, s1)
-                filas.append({"sta": sta, "atraso_min": atraso, "ok": True,
-                              "bytes": len(data), "t0": s0, "t1": s1})
-                print(f"  OK   {sta} atraso={atraso}min bloque={bloque_s}s bytes={len(data)} [{s0} -> {s1}]")
+                st = dataselect("AM", sta, "00", "EHZ", s0, s1)
+                if len(st) > 0:
+                    n_samples = sum(len(tr.data) for tr in st)
+                    filas.append({"sta": sta, "atraso_min": atraso, "ok": True,
+                                  "traces": len(st), "samples": n_samples, "t0": s0, "t1": s1})
+                    print(f"  OK   {sta} atraso={atraso}min bloque={bloque_s}s traces={len(st)} samples={n_samples} [{s0} -> {s1}]")
+                else:
+                    filas.append({"sta": sta, "atraso_min": atraso, "ok": False,
+                                  "error": "sin datos", "t0": s0, "t1": s1})
+                    print(f"  FAIL {sta} atraso={atraso}min: sin datos")
             except Exception as e:
                 filas.append({"sta": sta, "atraso_min": atraso, "ok": False,
                               "error": str(e)[:220], "t0": s0, "t1": s1})
@@ -63,12 +69,12 @@ def recomendar(filas):
     print("\n== Recomendacion ==")
     if peor <= 12:
         rec = (f"DIRECTO viable: el cluster responde con {peor}min de atraso. "
-               "Pon tiempos.atraso_fdsn_s = (peor+2)*60 en config_vivo.yaml "
+               "Pon tiempos.atraso_fdsn_s = (peor+2)*60 en config/config.yaml "
                "y el veto sale en 5-12 min.")
     else:
         rec = ("2 NIVELES obligatorio: FDSN sigue con ~1h de retardo. "
                "Usa alerta PROVISIONAL inmediata (RE626 LAN) + confirmacion "
-               "vetada diferida (atraso_fdsn_s: 3600). Ver vivo_v3/README.md.")
+               "vetada diferida (atraso_fdsn_s: 4200). Ver docs/operations-manual.md.")
     print(rec)
     return {"retardo_min_por_estacion": ret_min, "recomendacion": rec}
 
@@ -84,13 +90,13 @@ def main():
     a = ap.parse_args()
     atrasos = [10, 70] if a.rapido else [int(x) for x in a.atrasos.split(",")]
     estaciones = [s.strip() for s in a.estaciones.split(",")]
-    print(f"== vivo_v3 medir_retardo (443/HTTPS) bloque={a.bloque}s ==")
+    print(f"== vivo-v5 medir_retardo (443/HTTPS) bloque={a.bloque}s ==")
     filas = medir(estaciones, atrasos, a.bloque)
     rec = recomendar(filas)
-    out = BASE / "logs" / "medicion_retardo.json"
+    out = ROOT / "logs" / "medicion_retardo.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    json.dump({"bloque_s": a.bloque, "filas": filas, **rec},
-              open(out, "w"), indent=2)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump({"bloque_s": a.bloque, "filas": filas, **rec}, fh, indent=2)
     print(f"\nOK {out}")
     return 0
 

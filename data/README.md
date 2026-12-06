@@ -2,7 +2,7 @@
 
 This folder contains representative samples of seismological data acquired by station RE626 and by the reference stations of the seismological cluster.
 
-Translated from [`../docs/original-es/data-README.md`](../docs/original-es/data-README.md). A note on the actual file contents follows the translation.
+Translated from [`../docs/original-es/data-README.md`](../docs/original-es/data-README.md) and updated to match the actual columns of the sample CSV files included here.
 
 ## 1. Folder organization
 
@@ -19,43 +19,59 @@ MiniSEED files can be read and inspected directly with the ObsPy library in Pyth
 
 ## 3. Processed data (processed/)
 
-The CSV files contain time-domain and spectral metrics computed by the pipeline:
+The CSV files follow the schema written by [`../software/src/vivo/csvstore.py`](../software/src/vivo/csvstore.py) and [`../software/src/vivo/traces.py`](../software/src/vivo/traces.py).
 
-### live.csv
+### `live.csv`
 
-Continuous monitoring of the signals in 30 second blocks:
+Rolling 5-minute live buffer (`traces.live_minutes: 5.0`), filtered and downsampled to 50 Hz for the local web viewer (15,000 rows in the sample, from `2026-10-20T22:33:44.968Z` to `2026-10-20T22:38:44.948Z`):
 
-- `timestamp_utc`: timestamp in ISO 8601 UTC format.
-- `rms_ehz`: root mean square (RMS) of the filtered vertical channel.
-- `pico_ehz`: maximum amplitude recorded in the block.
-- `sta_lta_max`: maximum STA/LTA ratio observed in the interval.
+- `utc`: sample timestamp in ISO 8601 UTC format.
+- `EHZ`: filtered vertical velocity from the geophone (m/s).
+- `ENE`, `ENN`, `ENZ`: filtered triaxial ground acceleration from the MEMS accelerometers (m/s²).
 
-### bloques.csv
+### `bloques.csv`
 
-Summary per processed block, documenting the connection status, the time continuity of the data packets and possible gaps.
+Summary per 30-second acquisition block (352 blocks in the sample, from `2026-10-20T19:18:58.973Z` to `2026-10-20T22:38:24.970Z`, containing 184 provisional triggers in total):
 
-### Individual event files
+- `utc_start`, `utc_end`: start and end timestamps of the 30 s block (ISO 8601 UTC).
+- `station`: local station code (`RE626`).
+- `triggers`: number of provisional STA/LTA triggers detected in the block.
+- `kept`, `veto`: events confirmed or vetoed during that cycle (all `0` in this sample because deferred multi-station confirmation occurs 70 minutes later and is recorded per event in `eventos.csv`).
+- `errors`: number of acquisition or processing errors in the block.
+- `lan_ok`, `fdsn_ok`: connectivity flags (`1` = OK, `0` = unavailable or not queried in that block).
 
-Files with the pattern `RE626_<TIMESTAMP>_<STATION>.csv`:
-they contain the 60 second time series centred on the detected trigger, so that the trace of the local station (`RE626`) can be compared with the reference stations (`R2A1F`, `R53D1`) for the multi-station veto audit.
+The 184 triggers in `bloques.csv` match the total number of events in the audit reported on the poster ([`../README.md`](../README.md#reported-results)).
 
-Fields included:
+### `canales.csv`
 
-- `time_offset_s`: relative time in seconds with respect to the trigger.
-- `raw_counts`: unfiltered amplitude in digital counts.
-- `filtered_velocity`: filtered ground velocity (µm/s).
-- `sta_lta`: time series of the computed STA/LTA ratio.
+Per-event, per-station, and per-channel metadata, quality indicators, and PhaseNet picking metrics:
 
-## Note: actual contents of the sample files
+- `event_id`: unique event identifier (`<STATION>_<UTC>_<MS>Z`).
+- `station`, `channel`: station code and channel name (`EHZ`, `ENE`, `ENN`, `ENZ`).
+- `instrument`, `units`, `sensitivity`: sensor type (`geophone` or `accelerometer`), physical units (`m/s` or `m/s^2`), and counts-per-unit sensitivity factor.
+- `sampling_rate`, `n_samples`, `gap_pct`: sampling rate (Hz), number of samples in the 30 s event window, and percentage of missing samples.
+- `peak`, `rms`, `snr`: peak absolute amplitude, root-mean-square amplitude, and signal-to-noise ratio in physical units.
+- `trigger`: `1` if the channel triggered or confirmed the event, `0` otherwise.
+- `p_prob`, `s_prob`, `p_pick_utc`, `s_pick_utc`: PhaseNet P/S probabilities and arrival timestamps (populated for the station evaluated by PhaseNet).
 
-TODO (maintainer): section 3 above does not match the files included here. The actual headers are:
+### Individual event trace files
+
+Files with the pattern `<EVENT_ID>_<STATION>.csv` contain a **30-second filtered waveform window** (`10 s` before to `20 s` after the trigger onset, 3,001 samples at 100 Hz) in physical units, allowing comparison between the local station (`RE626`) and the reference stations (`R2A1F`, `R53D1`):
+
+- Local 4-channel station (`RE626_20261020T212551_748Z_RE626.csv`):
+  - `utc`: sample timestamp (ISO 8601 UTC).
+  - `EHZ_m_s`: filtered vertical velocity (m/s).
+  - `ENE_m_s2`, `ENN_m_s2`, `ENZ_m_s2`: filtered triaxial acceleration (m/s²).
+- Single-channel reference stations (`RE626_20261020T212551_748Z_R2A1F.csv`, `RE626_20261020T212551_748Z_R53D1.csv`):
+  - `utc`: sample timestamp (ISO 8601 UTC).
+  - `EHZ_m_s`: filtered vertical velocity (m/s).
+
+### Summary of sample files
 
 | File | Columns | Content |
 | --- | --- | --- |
-| `live.csv` | `utc, EHZ, ENE, ENN, ENZ` | 15,000 rows from 2026-10-20 22:33:45 to 22:38:45 UTC |
+| `live.csv` | `utc, EHZ, ENE, ENN, ENZ` | 15,000 rows (5 min at 50 Hz) from 2026-10-20 22:33:45 to 22:38:45 UTC |
 | `bloques.csv` | `utc_start, utc_end, station, triggers, kept, veto, errors, lan_ok, fdsn_ok` | 352 blocks of 30 s from 2026-10-20 19:18:59 to 22:38:25 UTC, 184 triggers in total |
-| `canales.csv` (not described above) | `event_id, station, channel, instrument, units, sensitivity, sampling_rate, n_samples, gap_pct, peak, rms, snr, trigger, p_prob, s_prob, p_pick_utc, s_pick_utc` | One row per event, station and channel |
-| `RE626_20261020T212551_748Z_RE626.csv` | `utc, EHZ_m_s, ENE_m_s2, ENN_m_s2, ENZ_m_s2` | 30 s window, from 10 s before to 20 s after the trigger at 21:25:51.748 UTC |
-| `RE626_20261020T212551_748Z_R2A1F.csv`, `..._R53D1.csv` | `utc, EHZ_m_s` | Same window for the reference stations |
-
-The 184 triggers in `bloques.csv` match the number of events in the audit reported on the poster ([`../README.md`](../README.md#reported-results)).
+| `canales.csv` | `event_id, station, channel, instrument, units, sensitivity, sampling_rate, n_samples, gap_pct, peak, rms, snr, trigger, p_prob, s_prob, p_pick_utc, s_pick_utc` | One row per event, station and channel |
+| `RE626_20261020T212551_748Z_RE626.csv` | `utc, EHZ_m_s, ENE_m_s2, ENN_m_s2, ENZ_m_s2` | 30 s window (10 s pre, 20 s post) around trigger at 21:25:51.748 UTC |
+| `RE626_20261020T212551_748Z_R2A1F.csv`, `..._R53D1.csv` | `utc, EHZ_m_s` | Same 30 s window for the reference stations |

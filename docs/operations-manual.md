@@ -45,7 +45,7 @@ pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 ```
 
-> **Note on `install.sh`:** the `install.sh` script is designed for self-contained offline packages that expect local folders (`vendor/wheels/` and `.python/`). When this repository is cloned from Git, those heavy binaries are not included. If `install.sh` is run, it detects that the wheelhouse is missing and tries to install dependencies from the Internet, but the direct download of `torch==2.2.2+cpu` fails on PyPI without the `--index-url` flag shown above, and the final replay test requires fixtures that are not included. Manual installation with `venv` and `pip` is therefore recommended.
+> **Note on `install.sh`:** the `install.sh` script is designed for self-contained offline packages that expect local folders (`vendor/wheels/` and `.python/`). When this repository is cloned from Git, those heavy binaries are not included. If `install.sh` is run, it detects that the wheelhouse is missing and tries to install dependencies from the Internet, where the direct download of `torch==2.2.2+cpu` fails on PyPI without the `--index-url` flag shown above. In addition, the final offline replay check requires `tests/fixtures/hour1_*.mseed`, which are not included in this repository; in that case `install.sh` prints a warning (`AVISO`) and continues without aborting, and the step can be skipped with `./install.sh --no-preflight`. Manual installation with `venv` and `pip` is therefore recommended.
 
 ## 3. Network and station configuration
 
@@ -122,7 +122,9 @@ Checks that the libraries, configuration and paths are ready:
 Additional options:
 
 - `./run.sh preflight --online`: also checks live connectivity to SeedLink and FDSN.
-- `./run.sh preflight --phase`: tests loading the PhaseNet model with a test event.
+- `./run.sh preflight --phase`: tests loading the PhaseNet model with the M4.5 test fixture (requires fixtures in `tests/fixtures/`).
+- `./run.sh preflight --replay`: runs the offline `hour1` detection/veto benchmark (requires `tests/fixtures/hour1_*.mseed`, not included in this repository).
+- `./run.sh preflight --full`: runs `--replay`, `--phase`, and `--online` together (requires the offline fixtures in `tests/fixtures/`).
 
 ### Local SeedLink link diagnostics
 
@@ -192,25 +194,24 @@ The interface includes:
 
 ## 6. Continuous service with systemd
 
-To make sure the pipeline starts automatically after the operating system reboots and keeps running unattended:
+To make sure the pipeline and local web viewer start automatically after the operating system reboots and keep running unattended, use the provided installer script `software/install-systemd.sh` (requires `sudo` and a working `.venv/bin/python` created in Section 2).
 
-1. Edit the service files in `software/systemd/`:
-   - `vivo-v5.service.in` (main pipeline)
-   - `vivo-viewer.service.in` (web server)
-2. Adjust the absolute paths to the installation directory.
-3. Copy the files to `~/.config/systemd/user/` and enable them:
+The templates in `software/systemd/` are:
 
-```bash
-mkdir -p ~/.config/systemd/user
-cp software/systemd/vivo-v5.service ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now vivo-v5.service
-```
+- `vivo-v5.service.in`: runs `/bin/bash @DIR@/run.sh live` (continuous acquisition and deferred veto).
+- `vivo-viewer.service.in`: runs `/bin/bash @DIR@/run.sh viewer --host 127.0.0.1 --port 8080` (local web interface).
 
-To check status and logs:
+Running `./install-systemd.sh` creates the required runtime directories (`viewer/data/trazas`, `viewer/data/trazas_raw`, `logs`), replaces the `@DIR@` and `@USER@` placeholders in both `.in` templates, copies the resulting unit files to `/etc/systemd/system/`, reloads systemd, and enables and starts both services:
 
 ```bash
-journalctl --user -u vivo-v5.service -f
+cd software
+./install-systemd.sh
 ```
 
-> TODO (maintainer): this section does not match `software/install-systemd.sh`, which fills the `@DIR@` and `@USER@` placeholders of the `.in` templates and installs both units system-wide in `/etc/systemd/system/` with `sudo` (logs: `journalctl -u vivo-v5 -f`). The original text is kept above.
+To check service status and follow the logs:
+
+```bash
+sudo systemctl status vivo-v5.service vivo-viewer.service
+journalctl -u vivo-v5 -f
+journalctl -u vivo-viewer -f
+```

@@ -5,7 +5,7 @@ from obspy import UTCDateTime, Stream, read
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-FDSN_URL = "https://fdsnws.raspberryshake.org/fdsnws/dataselect/1/query"
+FDSN_URL = "https://data.raspberryshake.org/fdsnws/dataselect/1/query"
 
 def dataselect(network, station, location, channel, starttime, endtime, timeout=15):
     params = {
