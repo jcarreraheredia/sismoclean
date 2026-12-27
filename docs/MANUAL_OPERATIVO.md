@@ -38,7 +38,7 @@ pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 ```
 
-> **Nota sobre `install.sh`:** El script `install.sh` está diseñado para paquetes autocontenidos offline que asumen carpetas locales (`vendor/wheels/` y `.python/`). Al clonar este repositorio desde Git, dichos binarios pesados no están incluidos. Si se ejecuta `install.sh`, este detectará la ausencia del wheelhouse e intentará instalar dependencias desde Internet, pero la descarga directa de `torch==2.2.2+cpu` fallará en PyPI sin la bandera `--index-url` indicada arriba, y la prueba final de replay requerirá fixtures no incluidas. Por ello, se recomienda la instalación manual con `venv` y `pip`.
+> **Nota sobre `install.sh`:** Para el flujo completo de instalación manual y la aclaración detallada sobre `install.sh`, `torch==2.2.2+cpu` y las banderas de `preflight`/`replay`, consulte [`INSTALACION.md`](INSTALACION.md).
 
 ## 3. Configuración de la Red y de la Estación
 

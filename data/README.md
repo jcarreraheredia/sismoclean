@@ -27,7 +27,10 @@ Monitoreo continuo de las señales en bloques de 30 segundos:
 - `sta_lta_max`: Razón STA/LTA máxima observada en el intervalo.
 
 ### bloques.csv
-Resumen por bloque procesado que documenta el estado de la conexión, continuidad temporal de los paquetes de datos y posibles brechas (gaps).
+Resumen por bloque procesado que documenta el estado de la conexión, continuidad temporal de los paquetes de datos y posibles brechas (gaps). En la sesión auditada del `2026-10-20` contiene `352` bloques de `30 s` entre `19:18:58.973Z` y `22:38:24.970Z` (`3 h 19 min 26 s`).
+
+### eventos_auditoria.csv
+Tabla de auditoría con los `184` disparos provisionales de la sesión del `2026-10-20` (`89 VETO`, `22 KEPT` [`15 R53D1`, `7 R2A1F`, `0` ambas], `73 PENDING` → tasa algorítmica de veto `89 / 111 = 80.2 %`). Columnas: `event_id`, `utc_onset`, `status`, `re626_trigger`, `r2a1f_trigger`, `r53d1_trigger`, `confirmed_by`, `phasenet_station`, `p_prob`, `s_prob`, `p_pick_utc`, `s_pick_utc`.
 
 ### Archivos de Eventos Individuales
 Archivos con el patrón `RE626_<TIMESTAMP>_<ESTACION>.csv`:

@@ -51,7 +51,7 @@ DEFAULTS: dict[str, Any] = {
     },
     "deteccion": {
         "highpass": 0.7,
-        "notch": [29.79, 18.07, 42.24],
+        "notch": [18.07],
         "notch_q": 30,
         "orden_hp": 2,
         "banda": [2.0, 20.0],

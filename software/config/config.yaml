@@ -38,7 +38,9 @@ tiempos:
 
 deteccion:
   highpass: 0.7
-  notch: [29.79, 18.07, 42.24]
+  # Only 18.07 Hz lies inside the 2-20 Hz passband. 29.79 Hz and 42.24 Hz are
+  # already attenuated -24.0 dB and -62.5 dB by the 4th-order Butterworth BP.
+  notch: [18.07]
   notch_q: 30
   orden_hp: 2
   banda: [2.0, 20.0]

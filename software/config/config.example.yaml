@@ -54,7 +54,11 @@ tiempos:
 
 deteccion:
   highpass: 0.7
-  notch: [29.79, 18.07, 42.24]
+  # Solo se conserva 18.07 Hz (dentro de la banda 2-20 Hz). Los picos de
+  # 29.79 Hz y 42.24 Hz del estudio de ruido de banda ancha ya quedan
+  # atenuados -24.0 dB y -62.5 dB por el paso-banda Butterworth orden 4;
+  # agregarlos solo es necesario si banda[1] se sube por encima de 25 Hz.
+  notch: [18.07]
   notch_q: 30
   orden_hp: 2
   banda: [2.0, 20.0]

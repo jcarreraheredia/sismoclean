@@ -23,7 +23,7 @@ El sistema se compone de cinco etapas fundamentales:
              ▼ (Bloques de 30 s)
    [Filtrado Digital Causal]
    - High-Pass (0.7 Hz, orden 2)
-   - Cascada Notch IIR ([29.79, 18.07, 42.24] Hz, Q=30)
+   - Cascada Notch IIR (18.07 Hz, Q=30)
    - Band-Pass (2.0 - 20.0 Hz, orden 4)
              │
              ▼
@@ -77,18 +77,19 @@ Para preservar la causalidad temporal y evitar precursores artificiales previos 
    - Tipo: Butterworth orden 2.
    - Proposito: Eliminar la deriva de continua (offset DC) y tendencias de baja frecuencia.
 
-2. Filtros de Rechazo de Banda (Notch IIR en cascada):
-   - Frecuencias configuradas (`deteccion.notch`): [29.79, 18.07, 42.24] Hz.
-   - Factor de calidad (`deteccion.notch_q`): Q = 30 para cada sección de segundo orden (SOS).
-   - Implementación: Se calcula una sección SOS por cada frecuencia mediante `scipy.signal.iirnotch` y `tf2sos`, aplicándolas en serie en `Filters._apply`.
-   - Propósito:
-     - 18.07 Hz: Suprime la resonancia mecánica estructural principal identificada dentro de la banda de paso sísmica.
-     - 29.79 Hz y 42.24 Hz: Suprimen líneas espectrales de alta frecuencia identificadas en el mapa de ruido ambiental del sitio.
+2. Filtro de Rechazo de Banda (Notch IIR):
+   - Frecuencia configurada (`deteccion.notch`): `[18.07]` Hz.
+   - Factor de calidad (`deteccion.notch_q`): `Q = 30` (sección de segundo orden SOS via `scipy.signal.iirnotch` + `tf2sos`, aplicada en `Filters._apply`).
+   - Propósito: suprimir la resonancia mecánica estructural principal dentro de la banda de paso sísmica (`2.0–20.0 Hz`, donde el paso-banda por sí solo solo atenúa `-1.07 dB` en `18.07 Hz`).
+   - Líneas retiradas (`29.79 Hz` y `42.24 Hz`): identificadas en el estudio de ruido de banda ancha previo al paso-bajo de `20 Hz`. Con el paso-banda Butterworth orden 4 (`2–20 Hz`) activo, ambas frecuencias ya quedan atenuadas en `-24.0 dB` y `-62.5 dB` respectivamente, por lo que no requieren notch adicional salvo que `banda[1]` se eleve sobre `25 Hz`.
 
 3. Filtro Paso-Banda (Band-Pass):
-   - Rango de frecuencias: 2.0 Hz a 20.0 Hz.
-   - Tipo: Butterworth orden 4.
-   - Proposito: Aislar el espectro tipico de sismos locales y regionales, eliminando ruido de alta frecuencia.
+   - Rango de frecuencias: `2.0 Hz` a `20.0 Hz`, Butterworth orden 4.
+   - Propósito: aislar el espectro típico de sismos locales y regionales y eliminar ruido de alta frecuencia.
+
+4. Retardo de fase/grupo medido (cadena causal `sosfilt` a `fs = 100 Hz`):
+   - El filtrado IIR causal elimina el pre-ringing acausal (`0.00` energía antes de `t_0` en una onda sintética causal de `5 Hz`), pero introduce un retardo de grupo medible: **`34.3–42.7 ms`** entre `8–15 Hz` (mediana `38.7 ms` en `3–15 Hz`), `64.8 ms` en `5 Hz`, `92.5 ms` en `4 Hz`, `166.4 ms` en `3 Hz` y `394.7 ms` en `2.0 Hz`.
+   - Este retardo es pequeño frente a la tolerancia de coincidencia multi-estación (`tol_onset_s = 5.0 s`). El picking final P/S en PhaseNet se ejecuta sobre una rama separada de fase cero (`1–45 Hz`).
 
 ## 4. Algoritmo de Deteccion (STA/LTA)
 
